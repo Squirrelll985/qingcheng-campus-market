@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qingcheng.campusmarket.mapper.ProductViewMapper">
+
+    <insert id="insert" parameterType="com.qingcheng.campusmarket.entity.ProductView"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product_view (user_id, product_id, created_at)
+        VALUES (#{userId}, #{productId}, #{createdAt})
+    </insert>
+
+    <select id="countRecent" parameterType="com.qingcheng.campusmarket.entity.ProductView" resultType="int">
+        SELECT COUNT(1) FROM product_view
+        WHERE user_id = #{userId}
+          AND product_id = #{productId}
+          AND created_at &gt;= #{createdAt}
+    </select>
+</mapper>

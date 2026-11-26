@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qingcheng.campusmarket.mapper.AdminMapper">
+
+    <select id="countUsers" resultType="long">SELECT COUNT(1) FROM sys_user</select>
+    <select id="countProducts" resultType="long">SELECT COUNT(1) FROM product WHERE status &lt;&gt; 'DELETED'</select>
+    <select id="countOnSale" resultType="long">SELECT COUNT(1) FROM product WHERE status = 'ON_SALE'</select>
+    <select id="countOrders" resultType="long">SELECT COUNT(1) FROM trade_order</select>
+    <select id="countTodayOrders" resultType="long">
+        SELECT COUNT(1) FROM trade_order WHERE DATE(created_at) = CURDATE()
+    </select>
+    <select id="countPendingOrders" resultType="long">
+        SELECT COUNT(1) FROM trade_order WHERE status IN ('PENDING_CONFIRM', 'PENDING_TRADE')
+    </select>
+    <select id="countMessages" resultType="long">SELECT COUNT(1) FROM product_message WHERE status = 1</select>
+
+    <select id="sumCompletedAmount" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(amount), 0) FROM trade_order WHERE status = 'COMPLETED'
+    </select>
+
+    <select id="sumTodayAmount" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(amount), 0) FROM trade_order
+        WHERE status = 'COMPLETED' AND DATE(completed_at) = CURDATE()
+    </select>
+
+    <select id="categoryStats" resultType="com.qingcheng.campusmarket.dto.CategoryStat">
+        SELECT c.name AS name, COUNT(p.id) AS value
+        FROM category c
+        LEFT JOIN product p ON p.category_id = c.id AND p.status &lt;&gt; 'DELETED'
+        GROUP BY c.id, c.name
+        ORDER BY c.sort ASC
+    </select>
+
+    <select id="dailyStats" resultType="com.qingcheng.campusmarket.dto.DailyStat">
+        SELECT DATE_FORMAT(created_at, '%m-%d') AS date,
+               COUNT(1) AS order_count,
+               COALESCE(SUM(CASE WHEN status = 'COMPLETED' THEN amount ELSE 0 END), 0) AS amount
+        FROM trade_order
+        WHERE created_at &gt;= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+        GROUP BY DATE_FORMAT(created_at, '%m-%d')
+        ORDER BY MIN(created_at) ASC
+    </select>
+
+    <sql id="adminOrderWhere">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (o.order_no LIKE CONCAT('%', #{keyword}, '%')
+                OR p.title LIKE CONCAT('%', #{keyword}, '%')
+                OR bu.nickname LIKE CONCAT('%', #{keyword}, '%')
+                OR su.nickname LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null and status != ''">
+                AND o.status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="listOrders" resultType="com.qingcheng.campusmarket.dto.OrderVO">
+        SELECT o.id, o.order_no, o.product_id, p.title AS product_title,
+               (SELECT pi.url FROM product_image pi WHERE pi.product_id = p.id
+                ORDER BY pi.sort_order ASC, pi.id ASC LIMIT 1) AS product_cover,
+               o.amount, o.status, o.remark, o.trade_location, o.delivery_method, o.cancel_reason,
+               o.buyer_id, bu.nickname AS buyer_nickname,
+               o.seller_id, su.nickname AS seller_nickname,
+               o.buyer_confirmed, o.seller_confirmed, 0 AS reviewed,
+               o.confirmed_at, o.completed_at, o.cancelled_at, o.created_at
+        FROM trade_order o
+        JOIN product p ON p.id = o.product_id
+        JOIN sys_user bu ON bu.id = o.buyer_id
+        JOIN sys_user su ON su.id = o.seller_id
+        <include refid="adminOrderWhere"/>
+        ORDER BY o.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countOrdersForAdmin" resultType="long">
+        SELECT COUNT(1)
+        FROM trade_order o
+        JOIN product p ON p.id = o.product_id
+        JOIN sys_user bu ON bu.id = o.buyer_id
+        JOIN sys_user su ON su.id = o.seller_id
+        <include refid="adminOrderWhere"/>
+    </select>
+</mapper>

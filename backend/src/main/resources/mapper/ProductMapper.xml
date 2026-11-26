@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qingcheng.campusmarket.mapper.ProductMapper">
+
+    <sql id="voColumns">
+        p.id, p.seller_id, p.category_id, c.name AS category_name, p.title, p.description,
+        p.price, p.original_price, p.condition_level, p.trade_location, p.status,
+        p.view_count, p.favorite_count, p.created_at,
+        (SELECT pi.url FROM product_image pi WHERE pi.product_id = p.id
+         ORDER BY pi.sort_order ASC, pi.id ASC LIMIT 1) AS cover,
+        EXISTS(SELECT 1 FROM favorite f WHERE f.product_id = p.id AND f.user_id = #{viewerId}) AS favorited,
+        u.nickname AS seller_nickname, u.avatar AS seller_avatar,
+        u.credit_score AS seller_credit, u.student_verified AS seller_verified
+    </sql>
+
+    <sql id="queryWhere">
+        <where>
+            <if test="status != null and status != '' and status != 'ALL'">
+                AND p.status = #{status}
+            </if>
+            <if test="status == 'ALL'">
+                AND p.status &lt;&gt; 'DELETED'
+            </if>
+            <if test="categoryId != null">
+                AND p.category_id = #{categoryId}
+            </if>
+            <if test="sellerId != null">
+                AND p.seller_id = #{sellerId}
+            </if>
+            <if test="conditionLevel != null and conditionLevel != ''">
+                AND p.condition_level = #{conditionLevel}
+            </if>
+            <if test="minPrice != null and minPrice != ''">
+                AND p.price &gt;= CAST(#{minPrice} AS DECIMAL(10,2))
+            </if>
+            <if test="maxPrice != null and maxPrice != ''">
+                AND p.price &lt;= CAST(#{maxPrice} AS DECIMAL(10,2))
+            </if>
+            <if test="days != null and days > 0">
+                AND p.created_at &gt;= DATE_SUB(NOW(), INTERVAL #{days} DAY)
+            </if>
+            <if test="keyword != null and keyword != ''">
+                <choose>
+                    <when test="fulltext != null and fulltext">
+                        AND (
+                            MATCH(p.title, p.description, p.search_text) AGAINST(#{keyword} IN BOOLEAN MODE)
+                            OR p.title LIKE CONCAT('%', #{keyword}, '%')
+                            OR p.search_text LIKE CONCAT('%', #{keyword}, '%')
+                        )
+                    </when>
+                    <otherwise>
+                        AND (
+                            p.title LIKE CONCAT('%', #{keyword}, '%')
+                            OR p.description LIKE CONCAT('%', #{keyword}, '%')
+                            OR p.search_text LIKE CONCAT('%', #{keyword}, '%')
+                        )
+                    </otherwise>
+                </choose>
+            </if>
+        </where>
+    </sql>
+
+    <select id="findById" resultType="com.qingcheng.campusmarket.entity.Product">
+        SELECT * FROM product WHERE id = #{id}
+    </select>
+
+    <select id="findVO" resultType="com.qingcheng.campusmarket.dto.ProductVO">
+        SELECT
+        <include refid="voColumns"/>
+        FROM product p
+        JOIN category c ON c.id = p.category_id
+        JOIN sys_user u ON u.id = p.seller_id
+        WHERE p.id = #{id}
+    </select>
+
+    <select id="list" parameterType="com.qingcheng.campusmarket.dto.ProductQuery"
+            resultType="com.qingcheng.campusmarket.dto.ProductVO">
+        SELECT
+        <include refid="voColumns"/>
+        FROM product p
+        JOIN category c ON c.id = p.category_id
+        JOIN sys_user u ON u.id = p.seller_id
+        <include refid="queryWhere"/>
+        <choose>
+            <when test="sort == 'priceAsc'">ORDER BY p.price ASC, p.id DESC</when>
+            <when test="sort == 'priceDesc'">ORDER BY p.price DESC, p.id DESC</when>
+            <when test="sort == 'newest'">ORDER BY p.created_at DESC, p.id DESC</when>
+            <when test="sort == 'hot'">ORDER BY (p.view_count * 0.4 + p.favorite_count * 1.8) DESC, p.id DESC</when>
+            <otherwise>
+                <choose>
+                    <when test="keyword != null and keyword != '' and fulltext != null and fulltext">
+                        ORDER BY
+                        (MATCH(p.title, p.description, p.search_text) AGAINST(#{keyword} IN BOOLEAN MODE) * 20
+                        + (p.view_count * 0.4 + p.favorite_count * 1.8) / (TIMESTAMPDIFF(HOUR, p.created_at, NOW()) + 2)) DESC,
+                        p.id DESC
+                    </when>
+                    <otherwise>
+                        ORDER BY
+                        (p.view_count * 0.4 + p.favorite_count * 1.8 + 2) / (TIMESTAMPDIFF(HOUR, p.created_at, NOW()) + 2) DESC,
+                        p.id DESC
+                    </otherwise>
+                </choose>
+            </otherwise>
+        </choose>
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="count" parameterType="com.qingcheng.campusmarket.dto.ProductQuery" resultType="long">
+        SELECT COUNT(1)
+        FROM product p
+        <include refid="queryWhere"/>
+    </select>
+
+    <select id="hot" resultType="com.qingcheng.campusmarket.dto.ProductVO">
+        SELECT
+        p.id, p.seller_id, p.category_id, c.name AS category_name, p.title, p.description,
+        p.price, p.original_price, p.condition_level, p.trade_location, p.status,
+        p.view_count, p.favorite_count, p.created_at,
+        (SELECT pi.url FROM product_image pi WHERE pi.product_id = p.id
+         ORDER BY pi.sort_order ASC, pi.id ASC LIMIT 1) AS cover,
+        0 AS favorited,
+        u.nickname AS seller_nickname, u.avatar AS seller_avatar,
+        u.credit_score AS seller_credit, u.student_verified AS seller_verified
+        FROM product p
+        JOIN category c ON c.id = p.category_id
+        JOIN sys_user u ON u.id = p.seller_id
+        WHERE p.status = 'ON_SALE'
+        ORDER BY (p.view_count * 0.4 + p.favorite_count * 1.8 + 2) /
+                 (TIMESTAMPDIFF(HOUR, p.created_at, NOW()) + 2) DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="recommend" resultType="com.qingcheng.campusmarket.dto.ProductVO">
+        SELECT
+        p.id, p.seller_id, p.category_id, c.name AS category_name, p.title, p.description,
+        p.price, p.original_price, p.condition_level, p.trade_location, p.status,
+        p.view_count, p.favorite_count, p.created_at,
+        (SELECT pi.url FROM product_image pi WHERE pi.product_id = p.id
+         ORDER BY pi.sort_order ASC, pi.id ASC LIMIT 1) AS cover,
+        EXISTS(SELECT 1 FROM favorite f WHERE f.product_id = p.id AND f.user_id = #{userId}) AS favorited,
+        u.nickname AS seller_nickname, u.avatar AS seller_avatar,
+        u.credit_score AS seller_credit, u.student_verified AS seller_verified
+        FROM product p
+        JOIN category c ON c.id = p.category_id
+        JOIN sys_user u ON u.id = p.seller_id
+        WHERE p.status = 'ON_SALE'
+          AND p.seller_id &lt;&gt; #{userId}
+          AND p.category_id IN (
+              SELECT t.category_id FROM (
+                  SELECT pv.category_id FROM product_view v JOIN product pv ON pv.id = v.product_id
+                  WHERE v.user_id = #{userId}
+                  UNION
+                  SELECT pf.category_id FROM favorite f JOIN product pf ON pf.id = f.product_id
+                  WHERE f.user_id = #{userId}
+              ) t
+          )
+        ORDER BY (p.view_count * 0.4 + p.favorite_count * 1.8 + 2) /
+                 (TIMESTAMPDIFF(HOUR, p.created_at, NOW()) + 2) DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="favorites" resultType="com.qingcheng.campusmarket.dto.ProductVO">
+        SELECT
+        p.id, p.seller_id, p.category_id, c.name AS category_name, p.title, p.description,
+        p.price, p.original_price, p.condition_level, p.trade_location, p.status,
+        p.view_count, p.favorite_count, p.created_at,
+        (SELECT pi.url FROM product_image pi WHERE pi.product_id = p.id
+         ORDER BY pi.sort_order ASC, pi.id ASC LIMIT 1) AS cover,
+        1 AS favorited,
+        u.nickname AS seller_nickname, u.avatar AS seller_avatar,
+        u.credit_score AS seller_credit, u.student_verified AS seller_verified
+        FROM favorite f2
+        JOIN product p ON p.id = f2.product_id
+        JOIN category c ON c.id = p.category_id
+        JOIN sys_user u ON u.id = p.seller_id
+        WHERE f2.user_id = #{userId}
+        ORDER BY f2.created_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countFavorites" resultType="long">
+        SELECT COUNT(1) FROM favorite WHERE user_id = #{userId}
+    </select>
+
+    <insert id="insert" parameterType="com.qingcheng.campusmarket.entity.Product"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product
+        (seller_id, category_id, title, description, price, original_price, condition_level,
+         trade_location, status, view_count, favorite_count, search_text, created_at, updated_at)
+        VALUES
+        (#{sellerId}, #{categoryId}, #{title}, #{description}, #{price}, #{originalPrice},
+         #{conditionLevel}, #{tradeLocation}, #{status}, #{viewCount}, #{favoriteCount},
+         #{searchText}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="update" parameterType="com.qingcheng.campusmarket.entity.Product">
+        UPDATE product
+        SET category_id = #{categoryId},
+            title = #{title},
+            description = #{description},
+            price = #{price},
+            original_price = #{originalPrice},
+            condition_level = #{conditionLevel},
+            trade_location = #{tradeLocation},
+            search_text = #{searchText},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE product SET status = #{status}, updated_at = NOW() WHERE id = #{id}
+    </update>
+
+    <update id="lockProduct">
+        UPDATE product SET status = 'LOCKED', updated_at = NOW()
+        WHERE id = #{id} AND status = 'ON_SALE'
+    </update>
+
+    <update id="releaseProduct">
+        UPDATE product SET status = 'ON_SALE', updated_at = NOW()
+        WHERE id = #{id} AND status = 'LOCKED'
+    </update>
+
+    <update id="markSold">
+        UPDATE product SET status = 'SOLD', updated_at = NOW()
+        WHERE id = #{id} AND status = 'LOCKED'
+    </update>
+
+    <update id="incrementView">
+        UPDATE product SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="incrementFavorite">
+        UPDATE product SET favorite_count = favorite_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="decrementFavorite">
+        UPDATE product SET favorite_count = GREATEST(favorite_count - 1, 0) WHERE id = #{id}
+    </update>
+
+    <select id="countBySeller" resultType="long">
+        SELECT COUNT(1) FROM product
+        WHERE seller_id = #{sellerId}
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+    </select>
+</mapper>

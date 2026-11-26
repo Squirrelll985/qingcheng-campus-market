@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qingcheng.campusmarket.mapper.ConfigMapper">
+
+    <select id="listAll" resultType="com.qingcheng.campusmarket.entity.SystemConfig">
+        SELECT * FROM system_config ORDER BY id ASC
+    </select>
+
+    <select id="findByKey" resultType="com.qingcheng.campusmarket.entity.SystemConfig">
+        SELECT * FROM system_config WHERE config_key = #{key}
+    </select>
+
+    <update id="updateValue">
+        UPDATE system_config SET config_value = #{value}, updated_at = NOW()
+        WHERE config_key = #{key}
+    </update>
+</mapper>

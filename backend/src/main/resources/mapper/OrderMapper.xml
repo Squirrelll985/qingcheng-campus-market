@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qingcheng.campusmarket.mapper.OrderMapper">
+
+    <insert id="insert" parameterType="com.qingcheng.campusmarket.entity.TradeOrder"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO trade_order
+        (order_no, product_id, buyer_id, seller_id, amount, status, remark, trade_location,
+         delivery_method, buyer_confirmed, seller_confirmed, created_at, updated_at)
+        VALUES
+        (#{orderNo}, #{productId}, #{buyerId}, #{sellerId}, #{amount}, #{status}, #{remark},
+         #{tradeLocation}, #{deliveryMethod}, #{buyerConfirmed}, #{sellerConfirmed},
+         #{createdAt}, #{updatedAt})
+    </insert>
+
+    <select id="findById" resultType="com.qingcheng.campusmarket.entity.TradeOrder">
+        SELECT * FROM trade_order WHERE id = #{id}
+    </select>
+
+    <sql id="voSelect">
+        SELECT o.id, o.order_no, o.product_id, p.title AS product_title,
+               (SELECT pi.url FROM product_image pi WHERE pi.product_id = p.id
+                ORDER BY pi.sort_order ASC, pi.id ASC LIMIT 1) AS product_cover,
+               o.amount, o.status, o.remark, o.trade_location, o.delivery_method, o.cancel_reason,
+               o.buyer_id, bu.nickname AS buyer_nickname,
+               o.seller_id, su.nickname AS seller_nickname,
+               o.buyer_confirmed, o.seller_confirmed,
+               EXISTS(SELECT 1 FROM review r WHERE r.order_id = o.id AND r.reviewer_id = #{userId}) AS reviewed,
+               o.confirmed_at, o.completed_at, o.cancelled_at, o.created_at
+        FROM trade_order o
+        JOIN product p ON p.id = o.product_id
+        JOIN sys_user bu ON bu.id = o.buyer_id
+        JOIN sys_user su ON su.id = o.seller_id
+    </sql>
+
+    <select id="findVO" resultType="com.qingcheng.campusmarket.dto.OrderVO">
+        <include refid="voSelect"/>
+        WHERE o.id = #{id}
+    </select>
+
+    <select id="list" resultType="com.qingcheng.campusmarket.dto.OrderVO">
+        <include refid="voSelect"/>
+        <where>
+            <if test="role == 'buyer'">
+                AND o.buyer_id = #{userId}
+            </if>
+            <if test="role == 'seller'">
+                AND o.seller_id = #{userId}
+            </if>
+            <if test="status != null and status != ''">
+                AND o.status = #{status}
+            </if>
+        </where>
+        ORDER BY o.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(1) FROM trade_order o
+        <where>
+            <if test="role == 'buyer'">AND o.buyer_id = #{userId}</if>
+            <if test="role == 'seller'">AND o.seller_id = #{userId}</if>
+            <if test="status != null and status != ''">AND o.status = #{status}</if>
+        </where>
+    </select>
+
+    <update id="sellerConfirm">
+        UPDATE trade_order
+        SET status = 'PENDING_TRADE', confirmed_at = NOW(), updated_at = NOW()
+        WHERE id = #{id} AND seller_id = #{sellerId} AND status = 'PENDING_CONFIRM'
+    </update>
+
+    <update id="buyerConfirm">
+        UPDATE trade_order
+        SET buyer_confirmed = 1, updated_at = NOW()
+        WHERE id = #{id} AND buyer_id = #{buyerId} AND status = 'PENDING_TRADE' AND buyer_confirmed = 0
+    </update>
+
+    <update id="sellerConfirmTrade">
+        UPDATE trade_order
+        SET seller_confirmed = 1, updated_at = NOW()
+        WHERE id = #{id} AND seller_id = #{sellerId} AND status = 'PENDING_TRADE' AND seller_confirmed = 0
+    </update>
+
+    <update id="complete">
+        UPDATE trade_order
+        SET status = 'COMPLETED', completed_at = #{now}, updated_at = #{now}
+        WHERE id = #{id} AND status = 'PENDING_TRADE'
+          AND buyer_confirmed = 1 AND seller_confirmed = 1
+    </update>
+
+    <update id="cancel">
+        UPDATE trade_order
+        SET status = 'CANCELLED', cancel_reason = #{reason},
+            cancelled_at = #{now}, updated_at = #{now}
+        WHERE id = #{id} AND status IN ('PENDING_CONFIRM', 'PENDING_TRADE')
+    </update>
+
+    <select id="countRecentByBuyer" resultType="int">
+        SELECT COUNT(1) FROM trade_order
+        WHERE buyer_id = #{buyerId} AND created_at &gt;= #{since}
+    </select>
+</mapper>

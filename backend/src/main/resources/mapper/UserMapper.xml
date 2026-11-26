@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qingcheng.campusmarket.mapper.UserMapper">
+
+    <select id="findByUsername" resultType="com.qingcheng.campusmarket.entity.User">
+        SELECT * FROM sys_user WHERE username = #{username} LIMIT 1
+    </select>
+
+    <select id="findById" resultType="com.qingcheng.campusmarket.entity.User">
+        SELECT * FROM sys_user WHERE id = #{id}
+    </select>
+
+    <select id="countByUsername" resultType="int">
+        SELECT COUNT(1) FROM sys_user WHERE username = #{username}
+    </select>
+
+    <select id="countByStudentNo" resultType="int">
+        SELECT COUNT(1) FROM sys_user
+        WHERE student_no = #{studentNo} AND student_no IS NOT NULL AND student_no &lt;&gt; ''
+    </select>
+
+    <insert id="insert" parameterType="com.qingcheng.campusmarket.entity.User"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user
+        (username, password, nickname, avatar, student_no, school, college, phone, email,
+         student_verified, credit_score, role, status, created_at, updated_at)
+        VALUES
+        (#{username}, #{password}, #{nickname}, #{avatar}, #{studentNo}, #{school}, #{college},
+         #{phone}, #{email}, #{studentVerified}, #{creditScore}, #{role}, #{status},
+         #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="updateProfile" parameterType="com.qingcheng.campusmarket.entity.User">
+        UPDATE sys_user
+        SET nickname = #{nickname},
+            avatar = #{avatar},
+            student_no = #{studentNo},
+            school = #{school},
+            college = #{college},
+            phone = #{phone},
+            email = #{email},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updatePassword">
+        UPDATE sys_user SET password = #{password}, updated_at = NOW() WHERE id = #{id}
+    </update>
+
+    <update id="updateCredit">
+        UPDATE sys_user
+        SET credit_score = LEAST(150, GREATEST(0, credit_score + #{delta})),
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <sql id="pageWhere">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (username LIKE CONCAT('%', #{keyword}, '%')
+                OR nickname LIKE CONCAT('%', #{keyword}, '%')
+                OR student_no LIKE CONCAT('%', #{keyword}, '%')
+                OR school LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="page" resultType="com.qingcheng.campusmarket.entity.User">
+        SELECT id, username, nickname, avatar, student_no, school, college, phone, email,
+               student_verified, credit_score, role, status, created_at, updated_at
+        FROM sys_user
+        <include refid="pageWhere"/>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(1) FROM sys_user
+        <include refid="pageWhere"/>
+    </select>
+
+    <update id="updateStatus">
+        UPDATE sys_user SET status = #{status}, updated_at = NOW() WHERE id = #{id}
+    </update>
+
+    <update id="updateVerified">
+        UPDATE sys_user SET student_verified = #{verified}, updated_at = NOW() WHERE id = #{id}
+    </update>
+
+    <select id="findProfile" resultType="com.qingcheng.campusmarket.dto.UserProfileVO">
+        SELECT u.id, u.username, u.nickname, u.avatar, u.student_no, u.school, u.college,
+               u.phone, u.email, u.student_verified, u.credit_score, u.role, u.created_at,
+               (SELECT COUNT(1) FROM product p WHERE p.seller_id = u.id AND p.status = 'ON_SALE') AS on_sale_count,
+               (SELECT COUNT(1) FROM product p WHERE p.seller_id = u.id AND p.status = 'SOLD') AS sold_count,
+               (SELECT COUNT(1) FROM review r WHERE r.reviewee_id = u.id) AS review_count,
+               (SELECT ROUND(AVG(r.rating), 1) FROM review r WHERE r.reviewee_id = u.id) AS average_rating
+        FROM sys_user u
+        WHERE u.id = #{id}
+    </select>
+</mapper>

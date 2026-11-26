@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qingcheng.campusmarket.mapper.CategoryMapper">
+
+    <select id="listEnabled" resultType="com.qingcheng.campusmarket.entity.Category">
+        SELECT * FROM category WHERE status = 1 ORDER BY sort ASC, id ASC
+    </select>
+
+    <select id="listAll" resultType="com.qingcheng.campusmarket.entity.Category">
+        SELECT * FROM category ORDER BY sort ASC, id ASC
+    </select>
+
+    <select id="findById" resultType="com.qingcheng.campusmarket.entity.Category">
+        SELECT * FROM category WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.qingcheng.campusmarket.entity.Category"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO category (name, icon, sort, status, created_at)
+        VALUES (#{name}, #{icon}, #{sort}, #{status}, NOW())
+    </insert>
+
+    <update id="update" parameterType="com.qingcheng.campusmarket.entity.Category">
+        UPDATE category
+        SET name = #{name}, icon = #{icon}, sort = #{sort}, status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE category SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <select id="countProducts" resultType="int">
+        SELECT COUNT(1) FROM product WHERE category_id = #{id} AND status &lt;&gt; 'DELETED'
+    </select>
+</mapper>

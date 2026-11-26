@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qingcheng.campusmarket.mapper.ReviewMapper">
+
+    <insert id="insert" parameterType="com.qingcheng.campusmarket.entity.Review"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO review
+        (order_id, product_id, reviewer_id, reviewee_id, rating, tags, content, created_at)
+        VALUES
+        (#{orderId}, #{productId}, #{reviewerId}, #{revieweeId}, #{rating}, #{tags},
+         #{content}, #{createdAt})
+    </insert>
+
+    <select id="findByOrderAndReviewer" resultType="com.qingcheng.campusmarket.entity.Review">
+        SELECT * FROM review WHERE order_id = #{orderId} AND reviewer_id = #{reviewerId}
+    </select>
+
+    <sql id="reviewSelect">
+        SELECT r.id, r.order_id, r.product_id, p.title AS product_title,
+               r.reviewer_id, u.nickname AS reviewer_nickname, u.avatar AS reviewer_avatar,
+               r.reviewee_id, eu.nickname AS reviewee_nickname,
+               r.rating, r.tags, r.content, r.created_at
+        FROM review r
+        JOIN product p ON p.id = r.product_id
+        JOIN sys_user u ON u.id = r.reviewer_id
+        JOIN sys_user eu ON eu.id = r.reviewee_id
+    </sql>
+
+    <select id="listByProduct" resultType="com.qingcheng.campusmarket.dto.ReviewVO">
+        <include refid="reviewSelect"/>
+        WHERE r.product_id = #{productId}
+        ORDER BY r.id DESC
+    </select>
+
+    <select id="listByUser" resultType="com.qingcheng.campusmarket.dto.ReviewVO">
+        <include refid="reviewSelect"/>
+        WHERE r.reviewee_id = #{userId}
+        ORDER BY r.id DESC
+        LIMIT 50
+    </select>
+
+    <select id="countByUser" resultType="long">
+        SELECT COUNT(1) FROM review WHERE reviewee_id = #{userId}
+    </select>
+
+    <select id="averageByUser" resultType="double">
+        SELECT COALESCE(AVG(rating), 0) FROM review WHERE reviewee_id = #{userId}
+    </select>
+</mapper>
