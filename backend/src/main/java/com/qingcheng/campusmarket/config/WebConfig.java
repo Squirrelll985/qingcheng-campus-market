@@ -8,6 +8,9 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 
 @Configuration
@@ -38,7 +41,13 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        String absolute = Paths.get(uploadDir).toAbsolutePath().normalize().toUri().toString();
-        registry.addResourceHandler("/uploads/**").addResourceLocations(absolute);
+        Path uploadPath = Paths.get(uploadDir).toAbsolutePath().normalize();
+        try {
+            // 首次启动时目录可能还不存在；先创建，保证映射地址以 / 结尾。
+            Files.createDirectories(uploadPath);
+        } catch (IOException e) {
+            throw new IllegalStateException("无法创建图片上传目录：" + uploadPath, e);
+        }
+        registry.addResourceHandler("/uploads/**").addResourceLocations(uploadPath.toUri().toString());
     }
 }

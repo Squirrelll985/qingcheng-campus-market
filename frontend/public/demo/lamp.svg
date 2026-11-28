@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-labelledby="title desc">
+  <title id="title">宿舍台灯</title>
+  <desc id="desc">暖黄色灯光下的桌面台灯插画</desc>
+  <rect width="600" height="450" fill="#f6efe3"/>
+  <path d="M300 96l150 210H150z" fill="#f7d9a0" opacity=".55"/>
+  <ellipse cx="300" cy="392" rx="210" ry="26" fill="#e7d8c1"/>
+  <g fill="#d97b52">
+    <rect x="278" y="250" width="44" height="122" rx="10"/>
+    <path d="M300 260l-70-92h140z"/>
+    <rect x="218" y="360" width="164" height="26" rx="13"/>
+  </g>
+  <g fill="#f4b45e">
+    <path d="M300 172l-42 58h84z"/>
+  </g>
+  <circle cx="300" cy="238" r="16" fill="#ffe4a8"/>
+  <g font-family="Microsoft YaHei, sans-serif" fill="#4b4238">
+    <text x="46" y="82" font-size="32" font-weight="700">宿舍护眼台灯</text>
+    <text x="46" y="118" font-size="17" opacity=".7">三档调光 · 可夹床架</text>
+  </g>
+</svg>

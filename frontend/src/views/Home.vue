@@ -36,14 +36,14 @@
         <div class="hero-visual">
           <div class="visual-note">今日校园好物</div>
           <div class="photo photo-main">
-            <img :src="'/uploads/demo/bike.jpg'" alt="校园自行车" />
+            <img :src="'/demo/bike.svg'" alt="校园自行车" />
             <span class="photo-tag">毕业出 · 可小刀</span>
           </div>
           <div class="photo photo-top">
-            <img :src="'/uploads/demo/book-java.jpg'" alt="Java 教材" />
+            <img :src="'/demo/book-java.svg'" alt="Java 教材" />
           </div>
           <div class="photo photo-bottom">
-            <img :src="'/uploads/demo/lamp.jpg'" alt="宿舍台灯" />
+            <img :src="'/demo/lamp.svg'" alt="宿舍台灯" />
           </div>
           <div class="visual-card">
             <el-icon><Location /></el-icon>

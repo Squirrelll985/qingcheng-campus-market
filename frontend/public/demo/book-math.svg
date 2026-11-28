@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-labelledby="title desc">
+  <title id="title">高等数学教材</title>
+  <desc id="desc">绿色封面的高等数学教材插画</desc>
+  <rect width="600" height="450" fill="#f2eee2"/>
+  <circle cx="500" cy="90" r="70" fill="#dfe7d2"/>
+  <g transform="translate(120 108) rotate(-4)">
+    <rect x="0" y="0" width="330" height="270" rx="10" fill="#3f6b55"/>
+    <rect x="0" y="0" width="26" height="270" rx="10" fill="#315644"/>
+    <rect x="52" y="44" width="238" height="4" fill="#e9dcc1" opacity=".6"/>
+    <text x="171" y="126" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="42" font-weight="700" fill="#f4ecdc">高等数学</text>
+    <text x="171" y="168" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#e9dcc1" letter-spacing="3">第七版 · 上册</text>
+    <circle cx="171" cy="216" r="26" fill="none" stroke="#e9dcc1" stroke-width="3" opacity=".7"/>
+    <path d="M145 216h52M171 190v52" stroke="#e9dcc1" stroke-width="2" opacity=".7"/>
+  </g>
+  <g font-family="Microsoft YaHei, sans-serif" fill="#3d4a40">
+    <text x="46" y="76" font-size="30" font-weight="700">高等数学 同济第七版</text>
+    <text x="46" y="110" font-size="17" opacity=".7">笔记完整 · 无缺页</text>
+  </g>
+</svg>

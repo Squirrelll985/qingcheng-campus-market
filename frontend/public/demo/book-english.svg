@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-labelledby="title desc">
+  <title id="title">大学英语教材</title>
+  <desc id="desc">黄色封面的大学英语教材插画</desc>
+  <rect width="600" height="450" fill="#eef0e8"/>
+  <circle cx="96" cy="360" r="86" fill="#e3e6d4"/>
+  <g transform="translate(136 104) rotate(5)">
+    <rect width="320" height="270" rx="10" fill="#e0a94f"/>
+    <rect width="26" height="270" rx="10" fill="#c78f39"/>
+    <text x="170" y="118" text-anchor="middle" font-family="Georgia, serif" font-size="36" font-weight="700" fill="#43392a">COLLEGE</text>
+    <text x="170" y="162" text-anchor="middle" font-family="Georgia, serif" font-size="36" font-weight="700" fill="#43392a">ENGLISH</text>
+    <rect x="82" y="190" width="176" height="3" fill="#43392a" opacity=".55"/>
+    <text x="170" y="228" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="16" fill="#43392a" letter-spacing="2">读写教程 · 第三册</text>
+  </g>
+  <g font-family="Microsoft YaHei, sans-serif" fill="#3d4a40">
+    <text x="46" y="78" font-size="30" font-weight="700">大学英语 读写教程</text>
+    <text x="46" y="112" font-size="17" opacity=".7">附听力二维码 · 少量笔记</text>
+  </g>
+</svg>

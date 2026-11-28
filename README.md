@@ -1,6 +1,6 @@
 # 青橙校园二手物品交易平台
 
-Java Web 课设参考。系统支持注册登录、发布闲置、按分类和关键词搜索、下单和确认交易。后端用 Spring Boot 2.7.18、MyBatis 和 MySQL 8，前端用 Vue 3、Vite 和 Element Plus。
+Java Web 课设参考。系统支持注册登录、发布闲置、按分类和关键词搜索、下单和确认交易。后端用 Spring Boot 2.7.18、MyBatis 和 MySQL 8，前端用 Vue 3、Vite 和 Element Plus。完整的上手步骤、代码讲解、改造练习和验收清单见 [TEACHING.md](TEACHING.md)。
 
 ## 在 Windows 上启动
 
@@ -17,12 +17,14 @@ mysql --default-character-set=utf8mb4 -u root -p
 在 MySQL 提示符内执行：
 
 ```sql
-SOURCE backend/src/main/resources/db/schema.sql
-SOURCE backend/src/main/resources/db/data.sql
+SOURCE backend/src/main/resources/db/schema.sql;
+SOURCE backend/src/main/resources/db/data.sql;
+-- 可选：2 个演示账号和 6 件在售商品
+SOURCE backend/src/main/resources/db/demo-data.sql;
 SELECT COUNT(*) FROM qingcheng_market_demo.category;
 ```
 
-结果应为 8。初始化脚本面向全新数据库，写入商品分类和系统设置。注册后可以自行添加测试商品。
+结果应为 8。初始化脚本面向全新数据库，写入商品分类和系统设置。载入 `demo-data.sql` 后可以用 `demo_seller` / `Demo123!` 和 `demo_buyer` / `Demo123!` 直接体验买卖双方流程；不载入则需要自己注册和发布商品。
 
 ### 2. 启动后端
 
@@ -48,7 +50,7 @@ npm ci
 npm run dev
 ```
 
-打开 Vite 打印的本地地址。注册后发布一件测试商品，用标题搜索它，再用第二个测试账号尝试下单。
+打开 Vite 打印的本地地址。注册后发布一件测试商品，用标题搜索它，再用第二个测试账号尝试下单。搜索“高数”可能因为 ngram 分词匹配不到“高等数学”，可以改用“数学”“同济”或拼音首字母 `gdsx`。
 
 ## 常见问题
 

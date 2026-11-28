@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-labelledby="title desc">
+  <title id="title">Java 教材</title>
+  <desc id="desc">浅色背景上摞着的三本教材插画</desc>
+  <rect width="600" height="450" fill="#eef1e8"/>
+  <circle cx="112" cy="92" r="64" fill="#d6e2c8"/>
+  <g transform="translate(92 128)">
+    <rect x="0" y="150" width="380" height="56" rx="8" fill="#e5b56a"/>
+    <rect x="16" y="94" width="380" height="56" rx="8" fill="#d98a63"/>
+    <rect x="34" y="38" width="380" height="56" rx="8" fill="#8aa6bd"/>
+    <rect x="34" y="38" width="380" height="168" rx="8" fill="#2f5d50"/>
+    <rect x="34" y="38" width="44" height="168" rx="8" fill="#264a40"/>
+    <g transform="rotate(-90 56 122)" font-family="Microsoft YaHei, sans-serif" fill="#f4ecdc" font-size="19" letter-spacing="4">
+      <text x="56" y="128" text-anchor="middle">JAVA 程序设计</text>
+    </g>
+    <rect x="112" y="86" width="220" height="12" rx="6" fill="#f4ecdc" opacity=".9"/>
+    <rect x="112" y="116" width="158" height="10" rx="5" fill="#f4ecdc" opacity=".55"/>
+    <rect x="112" y="142" width="186" height="10" rx="5" fill="#f4ecdc" opacity=".4"/>
+    <circle cx="342" cy="166" r="18" fill="#e5b56a"/>
+  </g>
+  <g font-family="Microsoft YaHei, sans-serif" fill="#3d4a40">
+    <text x="46" y="78" font-size="32" font-weight="700">Java 教材 · 九成新</text>
+    <text x="46" y="114" font-size="17" opacity=".7">重点已划线，附课堂笔记</text>
+  </g>
+</svg>

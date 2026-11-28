@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" role="img" aria-labelledby="title desc">
+  <title id="title">校园自行车</title>
+  <desc id="desc">米色背景上的绿色自行车插画</desc>
+  <rect width="600" height="450" fill="#f4ecdc"/>
+  <circle cx="482" cy="86" r="58" fill="#f1c987" opacity=".7"/>
+  <path d="M0 352c92-24 190-30 300-12s208 18 300 2v108H0z" fill="#e6d8bf"/>
+  <path d="M0 392c120-18 230-16 330-4s180 12 270 0v62H0z" fill="#dccbac"/>
+  <g fill="none" stroke="#2f5d50" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="168" cy="322" r="76" stroke-width="11"/>
+    <circle cx="438" cy="322" r="76" stroke-width="11"/>
+    <path d="M168 322l64-108h96l42 108" stroke-width="11"/>
+    <path d="M232 214l-24 108M328 214l104 108" stroke-width="9"/>
+    <path d="M286 206l-40-44M246 162h-34M438 322l-42-118" stroke-width="9"/>
+  </g>
+  <g fill="#2f5d50">
+    <circle cx="168" cy="322" r="10"/>
+    <circle cx="438" cy="322" r="10"/>
+  </g>
+  <path d="M392 196h52" stroke="#2f5d50" stroke-width="10" stroke-linecap="round"/>
+  <path d="M330 206h40" stroke="#2f5d50" stroke-width="12" stroke-linecap="round"/>
+  <g font-family="Microsoft YaHei, sans-serif" fill="#3e4a3f">
+    <text x="46" y="82" font-size="34" font-weight="700">毕业出 · 校园单车</text>
+    <text x="46" y="122" font-size="18" opacity=".72">校内面交 · 可小刀</text>
+  </g>
+</svg>
