@@ -2,6 +2,16 @@
 
 Java Web 课设参考。系统支持注册登录、发布闲置、按分类和关键词搜索、下单和确认交易。后端用 Spring Boot 2.7.18、MyBatis 和 MySQL 8，前端用 Vue 3、Vite 和 Element Plus。完整的上手步骤、代码讲解、改造练习和验收清单见 [TEACHING.md](TEACHING.md)。
 
+## 系统截图
+
+**青橙校园首页**
+
+![青橙校园首页](docs/screenshots/orange-secondhand-home.jpg)
+
+**校园闲置商品检索**
+
+![校园闲置商品检索](docs/screenshots/orange-secondhand-search.jpg)
+
 ## 在 Windows 上启动
 
 准备 JDK 17、Maven 3.9、Node.js 22 或更新版本、MySQL 8。以下命令从仓库根目录开始。
