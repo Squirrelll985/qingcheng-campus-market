@@ -1,152 +1,66 @@
 <template>
-  <div class="home">
-    <section class="hero">
-      <div class="qh-container hero-grid">
-        <div class="hero-copy">
-          <div class="eyebrow"><span></span> 青橙校园 · 闲置流转计划</div>
-          <h1>把闲置，<br /><em>交给下一位同学。</em></h1>
-          <p class="hero-desc">
-            教材、数码、宿舍好物，在熟悉的校园里完成一次简单、透明的交易。
-            少一点浪费，多一点刚刚好的相遇。
-          </p>
-          <div class="hero-search">
-            <el-input
-              v-model="keyword"
-              size="large"
-              placeholder="今天想找点什么？例如：高数教材、台灯、自行车"
-              @keyup.enter="goSearch"
-            >
-              <template #prefix><el-icon><Search /></el-icon></template>
-              <template #append>
-                <el-button @click="goSearch">搜一搜</el-button>
-              </template>
-            </el-input>
-          </div>
-          <div class="quick-tags">
-            <span>大家在找</span>
-            <button v-for="tag in hotWords" :key="tag" @click="searchTag(tag)">{{ tag }}</button>
-          </div>
-          <div class="hero-stats">
-            <div><strong>{{ onSaleTotal }}</strong><span>件闲置在售</span></div>
-            <div><strong>6</strong><span>位校园同学</span></div>
-            <div><strong>当面</strong><span>验货再交易</span></div>
-          </div>
-        </div>
-
-        <div class="hero-visual">
-          <div class="visual-note">今日校园好物</div>
-          <div class="photo photo-main">
-            <img :src="'/demo/bike.svg'" alt="校园自行车" />
-            <span class="photo-tag">毕业出 · 可小刀</span>
-          </div>
-          <div class="photo photo-top">
-            <img :src="'/demo/book-java.svg'" alt="Java 教材" />
-          </div>
-          <div class="photo photo-bottom">
-            <img :src="'/demo/lamp.svg'" alt="宿舍台灯" />
-          </div>
-          <div class="visual-card">
-            <el-icon><Location /></el-icon>
-            <div>
-              <strong>校内面交</strong>
-              <span>图书馆 · 食堂 · 宿舍楼下</span>
+  <div class="market-home">
+    <section class="qh-container market-entry" aria-labelledby="market-title">
+      <div class="market-hero">
+        <div class="market-copy">
+          <p class="market-kicker"><el-icon><Location /></el-icon> 校内面交</p>
+          <h1 id="market-title">校园闲置集市</h1>
+          <p>搜教材、电子配件和宿舍用品，先看成色与价格，再约在校内当面交易。</p>
+          <form class="market-search" @submit.prevent="goSearch">
+            <label for="market-query">搜索商品</label>
+            <div class="market-search-row">
+              <el-icon><Search /></el-icon>
+              <input id="market-query" v-model="keyword" type="search" placeholder="试试「高数教材」或「台灯」" />
+              <button type="submit">搜索</button>
             </div>
+          </form>
+          <div class="market-queries">
+            <span>热门搜索</span>
+            <button v-for="tag in hotWords" :key="tag" type="button" @click="searchTag(tag)">{{ tag }}</button>
           </div>
-          <div class="visual-stamp">QINGCHENG<br />CAMPUS MARKET</div>
         </div>
+        <router-link :to="{ path: '/search', query: { keyword: '自行车' } }" class="market-photo">
+          <img :src="listingImage('/demo/bike.svg')" width="960" height="640" fetchpriority="high" alt="校园砖墙前停放的绿色通勤自行车" />
+          <span class="market-photo-link">看看校园通勤车 <el-icon><ArrowRight /></el-icon></span>
+        </router-link>
       </div>
+
+      <nav v-if="categories.length" class="market-category-grid" aria-label="按分类查找闲置">
+        <router-link v-for="cat in categories" :key="cat.id" :to="{ path: '/search', query: { categoryId: cat.id } }" class="market-category">
+          <span class="market-category-icon"><el-icon><component :is="iconMap[cat.icon] || Goods" /></el-icon></span>
+          <span>{{ cat.name }}</span>
+        </router-link>
+      </nav>
     </section>
 
-    <main class="qh-container">
-      <section class="category-section">
-        <div class="category-grid">
-          <button
-            v-for="cat in categories"
-            :key="cat.id"
-            class="category-item"
-            @click="router.push({ path: '/search', query: { categoryId: cat.id } })"
-          >
-            <span class="category-icon">
-              <el-icon><component :is="iconMap[cat.icon] || Goods" /></el-icon>
-            </span>
-            <span>{{ cat.name }}</span>
-          </button>
-        </div>
-      </section>
-
-      <section class="qh-section">
+    <div class="qh-container market-list">
+      <section class="qh-section" aria-labelledby="market-new-title">
         <div class="qh-section-head">
-          <div>
-            <h2 class="qh-section-title">刚刚上架</h2>
-            <p class="qh-section-sub">来自同校同学的最新闲置，先到先得。</p>
-          </div>
-          <router-link to="/search?sort=newest" class="qh-link">查看全部 <el-icon><ArrowRight /></el-icon></router-link>
+          <div><h2 id="market-new-title" class="qh-section-title">最新上架</h2><p v-if="onSaleTotal" class="qh-section-sub">{{ onSaleTotal }} 件闲置在售</p></div>
+          <router-link to="/search?sort=newest" class="qh-link">全部商品 <el-icon><ArrowRight /></el-icon></router-link>
         </div>
-        <div v-loading="loadingNew" class="qh-grid">
-          <ProductCard v-for="item in newest" :key="item.id" :product="item" />
-        </div>
-        <div v-if="!loadingNew && !newest.length" class="qh-empty">还没有上新的闲置，去发布第一件吧。</div>
+        <div v-loading="loading" class="qh-grid"><ProductCard v-for="item in newest" :key="item.id" :product="item" /></div>
+        <div v-if="failure" class="qh-empty" role="alert">暂时无法载入商品。<button type="button" class="retry" @click="load">重试</button></div>
+        <div v-else-if="!loading && !newest.length" class="qh-empty">还没有上架商品。<router-link to="/publish" class="qh-link">发布一件闲置</router-link></div>
       </section>
 
-      <section class="qh-section split-section">
-        <div class="new-section">
-          <div class="qh-section-head">
-            <div>
-              <h2 class="qh-section-title">为你推荐</h2>
-              <p class="qh-section-sub">根据你最近浏览和收藏的类别挑选。</p>
-            </div>
-          </div>
-          <div class="qh-grid three">
-            <ProductCard v-for="item in recommend" :key="item.id" :product="item" />
-          </div>
+      <section v-if="recommend.length || hot.length" class="qh-section market-discovery">
+        <div v-if="recommend.length">
+          <div class="qh-section-head"><h2 class="qh-section-title">为你推荐</h2></div>
+          <div class="qh-grid three"><ProductCard v-for="item in recommend" :key="item.id" :product="item" /></div>
         </div>
-
-        <aside class="rank-panel qh-panel">
-          <div class="rank-head">
-            <div>
-              <span class="rank-kicker">CAMPUS HOT</span>
-              <h3>校园热度榜</h3>
-            </div>
-            <el-icon><TrendCharts /></el-icon>
-          </div>
-          <div v-for="(item, index) in hot" :key="item.id" class="rank-item" @click="router.push(`/product/${item.id}`)">
-            <span class="rank-no" :class="{ top: index < 3 }">{{ String(index + 1).padStart(2, '0') }}</span>
-            <img :src="item.cover" :alt="item.title" />
-            <div class="rank-info">
-              <strong>{{ item.title }}</strong>
-              <span>{{ item.viewCount }} 次浏览 · {{ item.favoriteCount }} 人收藏</span>
-            </div>
-            <span class="rank-price">¥{{ Number(item.price).toFixed(0) }}</span>
-          </div>
-          <router-link to="/search?sort=hot" class="rank-more">查看完整榜单 <el-icon><ArrowRight /></el-icon></router-link>
+        <aside v-if="hot.length" class="market-rank qh-panel" aria-labelledby="market-rank-title">
+          <div class="market-rank-head"><h2 id="market-rank-title">校园热度榜</h2><el-icon><TrendCharts /></el-icon></div>
+          <router-link v-for="(item, index) in hot" :key="item.id" :to="`/product/${item.id}`" class="market-rank-item">
+            <span>{{ index + 1 }}</span>
+            <img :src="listingImage(item.cover)" alt="" loading="lazy" />
+            <span class="market-rank-copy"><strong>{{ item.title }}</strong><small>{{ item.viewCount }} 次浏览</small></span>
+            <b>¥{{ Number(item.price).toLocaleString('zh-CN', { maximumFractionDigits: 2 }) }}</b>
+          </router-link>
+          <router-link to="/search?sort=hot" class="qh-link market-rank-more">按热度浏览 <el-icon><ArrowRight /></el-icon></router-link>
         </aside>
       </section>
-
-      <section class="steps-section">
-        <div class="steps-copy">
-          <span class="eyebrow">HOW IT WORKS</span>
-          <h2>三步，完成一次<br />踏实的校园交易</h2>
-          <p>不涉及快递和复杂流程，约在熟悉的地点，当面看清商品再决定。</p>
-        </div>
-        <div class="steps">
-          <div class="step">
-            <span class="step-num">01</span>
-            <h4>发布或找到它</h4>
-            <p>如实描述成色与瑕疵，上传清晰图片，让下一位同学少走弯路。</p>
-          </div>
-          <div class="step">
-            <span class="step-num">02</span>
-            <h4>线上下单锁定</h4>
-            <p>卖家确认接单后商品自动锁定，避免一件物品被重复售出。</p>
-          </div>
-          <div class="step">
-            <span class="step-num">03</span>
-            <h4>当面确认，互评留念</h4>
-            <p>双方确认交易完成，评价会沉淀为信用分，让靠谱被看见。</p>
-          </div>
-        </div>
-      </section>
-    </main>
+    </div>
   </div>
 </template>
 
@@ -155,10 +69,11 @@ import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   ArrowRight, Basketball, Bicycle, Goods, HomeFilled, Location, MagicStick,
-  Monitor, More, OfficeBuilding, Reading, Search, TrendCharts
+  Monitor, More, OfficeBuilding, Reading, Search, TrendCharts,
 } from '@element-plus/icons-vue'
 import ProductCard from '../components/ProductCard.vue'
 import { categoryApi, productApi } from '../api'
+import { listingImage } from '../utils/listingImage'
 
 const router = useRouter()
 const keyword = ref('')
@@ -166,36 +81,38 @@ const categories = ref([])
 const newest = ref([])
 const recommend = ref([])
 const hot = ref([])
-const loadingNew = ref(false)
+const loading = ref(false)
+const failure = ref(false)
 const onSaleTotal = ref(0)
-const hotWords = ['高数教材', '台灯', '自行车', '降噪耳机']
+const hotWords = ['高数教材', '台灯', '自行车']
 const iconMap = {
-  Reading, Monitor, HomeFilled, Basketball, Bicycle, OfficeBuilding, MagicStick, More, Goods
+  Reading, Monitor, HomeFilled, Basketball, Bicycle, OfficeBuilding, MagicStick, More, Goods,
 }
 
 async function load() {
-  loadingNew.value = true
-  try {
-    const [catRes, newRes, hotRes, recRes] = await Promise.all([
-      categoryApi.list(),
-      productApi.list({ sort: 'newest', page: 1, pageSize: 8 }),
-      productApi.hot(5),
-      productApi.recommend(6)
-    ])
-    categories.value = catRes
-    newest.value = newRes.records
-    onSaleTotal.value = newRes.total
-    hot.value = hotRes
-    recommend.value = recRes.slice(0, 6)
-  } catch (e) {
-    // 首页静默失败，保留空状态，避免打断浏览
-  } finally {
-    loadingNew.value = false
+  loading.value = true
+  failure.value = false
+  const [categoryResult, listingResult, hotResult, recommendResult] = await Promise.allSettled([
+    categoryApi.list(),
+    productApi.list({ sort: 'newest', page: 1, pageSize: 8 }),
+    productApi.hot(5),
+    productApi.recommend(6),
+  ])
+  if (categoryResult.status === 'fulfilled') categories.value = categoryResult.value
+  if (listingResult.status === 'fulfilled') {
+    newest.value = listingResult.value.records
+    onSaleTotal.value = listingResult.value.total
+  } else {
+    failure.value = true
   }
+  if (hotResult.status === 'fulfilled') hot.value = hotResult.value
+  if (recommendResult.status === 'fulfilled') recommend.value = recommendResult.value.slice(0, 6)
+  loading.value = false
 }
 
 function goSearch() {
-  router.push({ path: '/search', query: keyword.value ? { keyword: keyword.value } : {} })
+  const query = keyword.value.trim()
+  router.push({ path: '/search', query: query ? { keyword: query } : {} })
 }
 
 function searchTag(tag) {
@@ -207,583 +124,53 @@ onMounted(load)
 </script>
 
 <style scoped>
-.home {
-  padding-bottom: 20px;
-}
-
-.hero {
-  position: relative;
-  overflow: hidden;
-  padding: 58px 0 44px;
-  background:
-    radial-gradient(circle at 88% 16%, rgba(227, 154, 91, 0.16), transparent 26%),
-    linear-gradient(120deg, #f7f3ea 0%, #efe9dc 100%);
-}
-
-.hero::before {
-  content: "";
-  position: absolute;
-  left: -120px;
-  bottom: -160px;
-  width: 420px;
-  height: 420px;
-  border: 1px solid rgba(47, 107, 82, 0.14);
-  border-radius: 50%;
-}
-
-.hero-grid {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 54px;
-  align-items: center;
-}
-
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--qh-green);
-  font-size: 11px;
-  letter-spacing: 2.2px;
-}
-
-.eyebrow span {
-  width: 22px;
-  height: 1px;
-  background: var(--qh-green);
-}
-
-.hero-copy h1 {
-  margin: 20px 0 18px;
-  font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
-  font-size: clamp(38px, 4.7vw, 64px);
-  font-weight: 700;
-  line-height: 1.24;
-  letter-spacing: 1px;
-  color: #1e2d25;
-}
-
-.hero-copy h1 em {
-  position: relative;
-  font-style: normal;
-  color: var(--qh-green);
-}
-
-.hero-copy h1 em::after {
-  content: "";
-  position: absolute;
-  left: 2px;
-  right: 4px;
-  bottom: 2px;
-  height: 8px;
-  background: rgba(227, 154, 91, 0.3);
-  z-index: -1;
-}
-
-.hero-desc {
-  max-width: 510px;
-  margin: 0;
-  color: #647169;
-  font-size: 14px;
-  line-height: 2;
-}
-
-.hero-search {
-  max-width: 570px;
-  margin-top: 26px;
-}
-
-.hero-search :deep(.el-input__wrapper) {
-  height: 52px;
-  padding-left: 18px;
-  border-radius: 12px 0 0 12px;
-  background: #fffdf9;
-  box-shadow: 0 5px 20px rgba(47, 61, 52, 0.07);
-}
-
-.hero-search :deep(.el-input-group__append) {
-  border: 0;
-  padding: 0;
-  background: var(--qh-green);
-  border-radius: 0 12px 12px 0;
-  overflow: hidden;
-}
-
-.hero-search :deep(.el-input-group__append .el-button) {
-  height: 52px;
-  padding: 0 24px;
-  color: #fff;
-  border: 0;
-  background: transparent;
-}
-
-.quick-tags {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-  color: #8b958e;
-  font-size: 11px;
-}
-
-.quick-tags button {
-  padding: 3px 10px;
-  border: 1px solid #ddd4c5;
-  border-radius: 999px;
-  background: rgba(255, 253, 249, 0.55);
-  color: #6b766f;
-  font-size: 11px;
-  cursor: pointer;
-}
-
-.quick-tags button:hover {
-  border-color: var(--qh-green);
-  color: var(--qh-green);
-}
-
-.hero-stats {
-  display: flex;
-  gap: 38px;
-  margin-top: 34px;
-  padding-top: 22px;
-  border-top: 1px solid rgba(47, 107, 82, 0.14);
-}
-
-.hero-stats div {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.hero-stats strong {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 25px;
-  font-weight: 400;
-  color: var(--qh-green-dark);
-}
-
-.hero-stats span {
-  color: #8a958d;
-  font-size: 11px;
-}
-
-.hero-visual {
-  position: relative;
-  min-height: 480px;
-}
-
-.visual-note {
-  position: absolute;
-  top: 6px;
-  right: 40px;
-  font-family: "Noto Serif SC", "Songti SC", serif;
-  font-size: 12px;
-  letter-spacing: 3px;
-  color: #8b958e;
-  writing-mode: vertical-rl;
-}
-
-.photo {
-  position: absolute;
-  overflow: hidden;
-  border: 6px solid #fffdf9;
-  box-shadow: 0 18px 40px rgba(50, 63, 54, 0.16);
-  background: #eee;
-}
-
-.photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.photo-main {
-  width: 78%;
-  height: 330px;
-  right: 3%;
-  top: 46px;
-  transform: rotate(3deg);
-  border-radius: 6px;
-}
-
-.photo-top {
-  width: 34%;
-  height: 150px;
-  left: 2%;
-  top: 110px;
-  transform: rotate(-6deg);
-  border-radius: 4px;
-}
-
-.photo-bottom {
-  width: 35%;
-  height: 150px;
-  right: 7%;
-  bottom: 18px;
-  transform: rotate(-3deg);
-  border-radius: 4px;
-}
-
-.photo-tag {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  background: rgba(255, 253, 249, 0.92);
-  color: #6b5746;
-  font-size: 10px;
-}
-
-.visual-card {
-  position: absolute;
-  left: 2%;
-  bottom: 58px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 10px;
-  background: rgba(255, 253, 249, 0.92);
-  box-shadow: 0 10px 24px rgba(38, 54, 44, 0.1);
-  backdrop-filter: blur(6px);
-}
-
-.visual-card .el-icon {
-  color: var(--qh-green);
-  font-size: 19px;
-}
-
-.visual-card div {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.visual-card strong {
-  font-size: 12px;
-}
-
-.visual-card span {
-  color: #8b958e;
-  font-size: 9px;
-}
-
-.visual-stamp {
-  position: absolute;
-  right: -4px;
-  bottom: 88px;
-  padding: 9px 11px;
-  border: 1px solid rgba(47, 107, 82, 0.3);
-  color: rgba(47, 107, 82, 0.6);
-  font-family: Georgia, serif;
-  font-size: 8px;
-  line-height: 1.5;
-  letter-spacing: 1px;
-  transform: rotate(6deg);
-}
-
-.category-section {
-  padding: 28px 0 2px;
-}
-
-.category-grid {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 10px;
-  padding: 16px;
-  border: 1px solid var(--qh-line);
-  border-radius: 16px;
-  background: var(--qh-paper);
-}
-
-.category-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 9px;
-  padding: 10px 2px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: #5b675f;
-  font-size: 12px;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.category-item:hover {
-  background: var(--qh-green-soft);
-  color: var(--qh-green-dark);
-}
-
-.category-icon {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: #f4efe5;
-  color: var(--qh-green);
-  font-size: 20px;
-}
-
-.category-item:hover .category-icon {
-  background: #fff;
-}
-
-.qh-grid.three {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.split-section {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 330px;
-  gap: 28px;
-  align-items: start;
-}
-
-.rank-panel {
-  padding: 22px 20px 18px;
-  position: sticky;
-  top: 96px;
-}
-
-.rank-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding-bottom: 14px;
-  border-bottom: 1px solid #eee8dd;
-}
-
-.rank-kicker {
-  color: #a58d72;
-  font-family: Georgia, serif;
-  font-size: 9px;
-  letter-spacing: 1.6px;
-}
-
-.rank-head h3 {
-  margin: 7px 0 0;
-  font-family: "Noto Serif SC", "Songti SC", serif;
-  font-size: 20px;
-}
-
-.rank-head .el-icon {
-  color: var(--qh-green);
-  font-size: 22px;
-}
-
-.rank-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 13px 0;
-  border-bottom: 1px dashed #eee7db;
-  cursor: pointer;
-}
-
-.rank-no {
-  width: 22px;
-  color: #b4aa9a;
-  font-family: Georgia, serif;
-  font-size: 13px;
-}
-
-.rank-no.top {
-  color: #c0773f;
-  font-weight: 700;
-}
-
-.rank-item img {
-  width: 48px;
-  height: 42px;
-  border-radius: 6px;
-  object-fit: cover;
-}
-
-.rank-info {
-  min-width: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.rank-info strong {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.rank-info span {
-  color: #98a19b;
-  font-size: 9px;
-}
-
-.rank-price {
-  color: #b45f2f;
-  font-family: Georgia, serif;
-  font-size: 13px;
-}
-
-.rank-more {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding-top: 16px;
-  color: var(--qh-green);
-  font-size: 11px;
-}
-
-.steps-section {
-  display: grid;
-  grid-template-columns: 0.8fr 1.6fr;
-  gap: 60px;
-  margin-top: 58px;
-  padding: 42px 46px;
-  border-radius: 18px;
-  background: #243b30;
-  color: #f5f1e8;
-}
-
-.steps-copy h2 {
-  margin: 15px 0 14px;
-  font-family: "Noto Serif SC", "Songti SC", serif;
-  font-size: 29px;
-  line-height: 1.45;
-  font-weight: 600;
-}
-
-.steps-copy p {
-  margin: 0;
-  color: #a7b8ae;
-  font-size: 12px;
-  line-height: 1.9;
-}
-
-.steps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 26px;
-}
-
-.step {
-  padding-top: 6px;
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
-}
-
-.step-num {
-  color: #d9a877;
-  font-family: Georgia, serif;
-  font-size: 13px;
-}
-
-.step h4 {
-  margin: 14px 0 10px;
-  font-family: "Noto Serif SC", "Songti SC", serif;
-  font-size: 17px;
-  font-weight: 500;
-}
-
-.step p {
-  margin: 0;
-  color: #a7b8ae;
-  font-size: 11px;
-  line-height: 1.9;
-}
-
-@media (max-width: 1020px) {
-  .hero-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-
-  .hero-visual {
-    min-height: 400px;
-    max-width: 600px;
-    width: 100%;
-    margin: 0 auto;
-  }
-
-  .category-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  .split-section {
-    grid-template-columns: 1fr;
-  }
-
-  .rank-panel {
-    position: static;
-  }
-
-  .steps-section {
-    grid-template-columns: 1fr;
-    gap: 26px;
-  }
-}
-
-@media (max-width: 760px) {
-  .hero {
-    padding: 34px 0 28px;
-  }
-
-  .hero-copy h1 {
-    font-size: 38px;
-  }
-
-  .hero-visual {
-    min-height: 330px;
-  }
-
-  .photo-main {
-    height: 250px;
-  }
-
-  .photo-top,
-  .photo-bottom {
-    height: 110px;
-  }
-
-  .hero-stats {
-    gap: 24px;
-  }
-
-  .category-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2px;
-    padding: 10px;
-  }
-
-  .category-item {
-    font-size: 11px;
-  }
-
-  .category-icon {
-    width: 36px;
-    height: 36px;
-    font-size: 17px;
-  }
-
-  .qh-grid.three {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .steps {
-    grid-template-columns: 1fr;
-  }
-
-  .steps-section {
-    padding: 30px 24px;
-  }
+.market-home { padding-block: 22px 44px; }
+.market-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .92fr); min-height: 352px; overflow: hidden; border-radius: 8px; background: #12372d; color: #fff; }
+.market-copy { align-self: center; padding: clamp(26px, 4vw, 55px); }
+.market-kicker { margin: 0; display: inline-flex; align-items: center; gap: 6px; color: #bcf4d2; font-weight: 700; font-size: 12px; }
+.market-copy h1 { font-size: clamp(34px, 5vw, 65px); line-height: 1.14; letter-spacing: -.065em; margin: 8px 0 10px; }
+.market-copy > p:not(.market-kicker) { color: #d7eae1; font-size: 14px; line-height: 1.75; margin: 0; max-width: 32em; }
+.market-search { margin-top: 23px; display: grid; gap: 6px; }
+.market-search label { font-size: 12px; color: #edf8f1; }
+.market-search-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; background: #fff; color: #46645a; padding: 4px 4px 4px 12px; border-radius: 5px; }
+.market-search input { width: 100%; min-width: 0; border: 0; background: #fff; color: #183229; font-size: 14px; height: 36px; }
+.market-search button { border: 0; border-radius: 4px; background: #ccf58f; color: #173522; font-weight: 750; padding: 9px 16px; cursor: pointer; }
+.market-queries { margin-top: 13px; display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; color: #ccddd3; font-size: 12px; }
+.market-queries button { color: #f1fcf7; background: #2b4d42; border: 1px solid #4b6a60; border-radius: 4px; padding: 4px 8px; cursor: pointer; }
+.market-queries button:hover { background: #39705d; }
+.market-photo { position: relative; display: block; overflow: hidden; min-width: 0; min-height: 100%; background: #769486; }
+.market-photo img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.market-photo-link { display: flex; position: absolute; bottom: 16px; left: 16px; right: auto; align-items: center; gap: 16px; background: #fcfff6; color: #204335; font-weight: 750; font-size: 13px; padding: 8px 10px; border-radius: 4px; }
+.market-photo:hover .market-photo-link { background: #ccf58f; }
+.market-category-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); margin-block: 14px 0; border: 1px solid #dbe4dd; border-radius: 7px; background: #fff; }
+.market-category { display: grid; justify-items: center; gap: 5px; padding: 10px 6px; font-size: 12px; color: #2a443a; }
+.market-category:hover { background: #eef6f0; }
+.market-category-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: #edf5ed; color: #265f44; font-size: 16px; }
+.market-list .qh-section { margin-top: 27px; }
+.market-list .qh-section-title { font-family: inherit; letter-spacing: -.02em; }
+.market-discovery { display: grid; gap: 13px; grid-template-columns: minmax(0, 1fr) minmax(265px, .36fr); align-items: start; }
+.market-rank { border-radius: 7px; background: #fff; }
+.market-rank-head { padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #dfe7df; color: #244538; }
+.market-rank h2 { font-size: 16px; margin: 0; }
+.market-rank-item { display: grid; grid-template-columns: 15px 44px minmax(0, 1fr) auto; gap: 7px; align-items: center; padding: 8px 10px; border-bottom: 1px solid #e8eee8; font-size: 12px; }
+.market-rank-item:hover { background: #f0f6f0; }
+.market-rank-item img { width: 44px; height: 38px; object-fit: cover; border-radius: 3px; }
+.market-rank-item b { color: #2d6749; }
+.market-rank-copy { display: grid; gap: 3px; min-width: 0; }
+.market-rank-copy strong { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.market-rank-copy small { color: #5a6d62; }
+.market-rank-more { display: inline-flex; align-items: center; gap: 5px; padding: 13px; }
+.retry { background: none; border: 0; color: #235d49; text-decoration: underline; cursor: pointer; }
+.market-home :is(a, button, input):focus-visible { outline: 2px solid #27815b; outline-offset: 2px; }
+@media (max-width: 800px) {
+  .market-discovery { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .market-hero { grid-template-columns: minmax(0, 1fr); }
+  .market-copy { padding: 21px; }
+  .market-search { margin-top: 15px; }
+  .market-photo { aspect-ratio: 1.75; min-height: unset; }
+  .market-category-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .market-category { padding: 8px 2px; }
 }
 </style>

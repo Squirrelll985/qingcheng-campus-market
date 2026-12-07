@@ -1,14 +1,14 @@
 <template>
-  <article class="product-card" @click="goDetail">
+  <article class="product-card">
     <div class="cover-wrap">
-      <img :src="product.cover || fallback" :alt="product.title" loading="lazy" />
+      <img :src="listingImage(product.cover) || fallback" :alt="product.title" loading="lazy" />
       <span v-if="statusText" class="status" :class="statusClass">{{ statusText }}</span>
-      <button class="fav-btn" type="button" :class="{ active: product.favorited }" @click.stop="toggleFav">
-        <el-icon><StarFilled v-if="product.favorited" /><Star v-else /></el-icon>
-      </button>
     </div>
+    <button class="fav-btn" type="button" :aria-label="product.favorited ? '取消收藏' : '收藏'" :aria-pressed="Boolean(product.favorited)" :class="{ active: product.favorited }" @click="toggleFav">
+      <el-icon><StarFilled v-if="product.favorited" /><Star v-else /></el-icon>
+    </button>
     <div class="card-body">
-      <h3 class="title">{{ product.title }}</h3>
+      <h3 class="title"><router-link :to="`/product/${product.id}`">{{ product.title }}</router-link></h3>
       <div class="meta-line">
         <span class="condition">{{ product.conditionLevel }}</span>
         <span class="dot">·</span>
@@ -33,6 +33,7 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { productApi } from '../api'
+import { listingImage } from '../utils/listingImage'
 import { useUserStore } from '../store/user'
 
 const props = defineProps({
@@ -56,10 +57,6 @@ function formatPrice(value) {
   return Number(value || 0).toLocaleString('zh-CN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })
 }
 
-function goDetail() {
-  router.push(`/product/${props.product.id}`)
-}
-
 async function toggleFav() {
   if (!state.token) {
     router.push({ path: '/login', query: { redirect: router.currentRoute.value.fullPath } })
@@ -79,21 +76,22 @@ async function toggleFav() {
 
 <style scoped>
 .product-card {
+  position: relative;
   overflow: hidden;
   background: var(--qh-paper);
   border: 1px solid var(--qh-line);
-  border-radius: 14px;
-  cursor: pointer;
+  border-radius: 7px;
   transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
 .product-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
   border-color: #d6cbb9;
   box-shadow: var(--qh-shadow);
 }
 
 .cover-wrap {
+  display: block;
   position: relative;
   aspect-ratio: 4 / 3;
   overflow: hidden;
@@ -106,6 +104,9 @@ async function toggleFav() {
   object-fit: cover;
   transition: transform 0.45s ease;
 }
+
+.title a::after { content: ""; position: absolute; inset: 0; }
+.product-card:focus-within { outline: 2px solid #277555; outline-offset: 2px; }
 
 .product-card:hover .cover-wrap img {
   transform: scale(1.035);
@@ -132,6 +133,7 @@ async function toggleFav() {
 
 .fav-btn {
   position: absolute;
+  z-index: 2;
   top: 8px;
   right: 8px;
   width: 30px;

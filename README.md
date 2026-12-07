@@ -4,13 +4,55 @@ Java Web 课设参考。系统支持注册登录、发布闲置、按分类和�
 
 ## 系统截图
 
-**青橙校园首页**
+### 浏览、筛选与商品详情
 
-![青橙校园首页](docs/screenshots/orange-secondhand-home.jpg)
+**校园闲置集市**
 
-**校园闲置商品检索**
+从搜索、热门关键词或商品分类进入商品列表。
 
-![校园闲置商品检索](docs/screenshots/orange-secondhand-search.jpg)
+![校园闲置集市](docs/screenshots/redesigned-home.webp)
+
+**闲置商品筛选**
+
+按预算、成色和发布时间筛选，列表保留价格与面交地点。
+
+![闲置商品筛选](docs/screenshots/redesigned-search.webp)
+
+**商品详情与面交信息**
+
+查看实物展示区域、商品描述、价格和交付地点，再发起交易。
+
+![商品详情与面交信息](docs/screenshots/redesigned-detail.webp)
+
+### 登录、发布与交易管理
+
+**登录青橙**
+
+使用校园集市账号继续发布、收藏和管理订单。
+
+![登录青橙](docs/screenshots/redesigned-login.webp)
+
+**发布闲置与卡片预览**
+
+录入成色、售价、交付位置与图片，在右侧核对发布前的效果。
+
+![发布闲置与卡片预览](docs/screenshots/redesigned-publish.webp)
+
+**账号与交易管理**
+
+登录后查看发布内容、收藏和交易记录。
+
+![账号与交易管理](docs/screenshots/redesigned-user.webp)
+
+### 手机浏览
+
+**手机端闲置集市**
+
+搜索、分类和商品列表在窄屏下纵向排布。
+
+![手机端闲置集市](docs/screenshots/redesigned-mobile-home.webp)
+
+页面中的菜品或商品配图是为演示数据生成的示例图。
 
 ## 在 Windows 上启动
 

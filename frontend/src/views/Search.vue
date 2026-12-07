@@ -3,9 +3,8 @@
     <div class="qh-container">
       <div class="search-head">
         <div>
-          <span class="page-eyebrow">EXPLORE CAMPUS</span>
-          <h1>{{ keyword ? `“${keyword}” 的搜索结果` : '逛逛校园闲置' }}</h1>
-          <p>慢慢看，比较成色和价格，找到真正需要的那一件。</p>
+          <h1>{{ keyword ? `“${keyword}” 的搜索结果` : '全部闲置' }}</h1>
+          <p>按分类、成色和价格筛选校内闲置。</p>
         </div>
         <div class="head-search">
           <el-input v-model="form.keyword" placeholder="搜索标题、描述或拼音首字母" clearable @keyup.enter="submitFilters">

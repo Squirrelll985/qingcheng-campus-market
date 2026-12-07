@@ -3,7 +3,7 @@
     <div class="auth-shell">
       <div class="auth-visual">
         <div class="visual-bg">
-          <img :src="'/uploads/demo/auth-campus.jpg'" alt="校园生活" />
+          <img :src="'/demo/photos/bike.webp'" alt="校园砖墙旁的通勤自行车" />
           <div class="visual-overlay"></div>
         </div>
         <router-link to="/" class="visual-brand">
@@ -11,17 +11,14 @@
           <span>青橙二手</span>
         </router-link>
         <div class="visual-copy">
-          <span>WELCOME BACK</span>
-          <h2>让每一件闲置，<br />都遇见需要它的人。</h2>
-          <p>在校园里，用一次简单的面交，延续物品的使用寿命。</p>
+          <h2>青橙校园闲置</h2>
+          <p>浏览附近闲置，管理已发布商品和待确认的交易。</p>
         </div>
-        <div class="visual-foot">QINGCHENG CAMPUS MARKET · 2026</div>
       </div>
 
       <div class="auth-form-wrap">
         <div class="auth-form">
-          <span class="form-eyebrow">SIGN IN</span>
-          <h1>欢迎回来</h1>
+          <h1>登录青橙</h1>
           <p class="form-sub">登录后继续发布、收藏和管理你的交易。</p>
 
           <el-form ref="formRef" :model="form" :rules="rules" label-position="top" @keyup.enter="submit">
@@ -40,20 +37,10 @@
 
           <div class="form-links">
             <span>还没有账号？<router-link to="/register">立即注册</router-link></span>
-            <router-link to="/">先随便逛逛</router-link>
+            <router-link to="/">返回首页</router-link>
           </div>
 
-          <div class="demo-box">
-            <div class="demo-title"><el-icon><InfoFilled /></el-icon> 演示账号</div>
-            <div class="demo-row">
-              <span>普通用户</span><code>xiaolin / 123456</code>
-              <button @click="fillDemo('xiaolin')">填入</button>
-            </div>
-            <div class="demo-row">
-              <span>平台管理员</span><code>admin / 123456</code>
-              <button @click="fillDemo('admin')">填入</button>
-            </div>
-          </div>
+
         </div>
       </div>
     </div>
@@ -64,7 +51,7 @@
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { InfoFilled, Lock, User } from '@element-plus/icons-vue'
+import { Lock, User } from '@element-plus/icons-vue'
 import { authApi } from '../api'
 import { useUserStore } from '../store/user'
 
@@ -77,11 +64,6 @@ const form = reactive({ username: '', password: '' })
 const rules = {
   username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
-}
-
-function fillDemo(username) {
-  form.username = username
-  form.password = '123456'
 }
 
 async function submit() {

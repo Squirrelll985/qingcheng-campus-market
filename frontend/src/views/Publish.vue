@@ -3,9 +3,8 @@
     <div class="qh-container">
       <div class="publish-head">
         <div>
-          <span class="page-eyebrow">PASS IT ON</span>
           <h1>{{ isEdit ? '编辑这件闲置' : '发布一件闲置' }}</h1>
-          <p>把真实情况写清楚，能更快遇到合适的新主人。</p>
+          <p>填写商品成色、价格和校内交付地点。发布前可以在右侧预览。</p>
         </div>
         <div class="head-steps">
           <span class="active">01 填写信息</span>
@@ -112,7 +111,7 @@
           <div class="preview-card qh-panel">
             <div class="preview-label">发布预览</div>
             <div class="preview-cover">
-              <img :src="images[0] || fallback" alt="预览图" />
+              <img :src="listingImage(images[0]) || fallback" alt="预览图" />
             </div>
             <div class="preview-body">
               <h3>{{ form.title || '你的商品标题会显示在这里' }}</h3>
@@ -139,6 +138,7 @@
 </template>
 
 <script setup>
+import { listingImage } from '../utils/listingImage'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'

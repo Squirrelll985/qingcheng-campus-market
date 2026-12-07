@@ -219,7 +219,7 @@
     <el-dialog v-model="orderVisible" title="确认下单" width="480px" destroy-on-close>
       <div v-if="product" class="order-dialog">
         <div class="order-product">
-          <img :src="product.cover" :alt="product.title" />
+          <img :src="listingImage(product.cover)" :alt="product.title" />
           <div>
             <strong>{{ product.title }}</strong>
             <span>{{ product.conditionLevel }} · {{ product.tradeLocation }}</span>
@@ -261,6 +261,7 @@
 </template>
 
 <script setup>
+import { listingImage } from '../utils/listingImage'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -289,7 +290,7 @@ const fallback = 'data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%22600%22%20
 const galleryImages = computed(() => {
   if (!product.value) return [fallback]
   const list = product.value.images?.length ? product.value.images : [product.value.cover]
-  return list.filter(Boolean)
+  return list.filter(Boolean).map(listingImage)
 })
 const isOwner = computed(() => state.user?.id === product.value?.sellerId)
 const rootMessages = computed(() => messages.value.filter((item) => !item.parentId))
@@ -333,7 +334,7 @@ async function load() {
       reviewApi.byProduct(route.params.id)
     ])
     product.value = detail
-    activeImage.value = detail.images?.[0] || detail.cover
+    activeImage.value = listingImage(detail.images?.[0] || detail.cover)
     messages.value = msgRes
     reviews.value = reviewRes
     orderForm.tradeLocation = detail.tradeLocation

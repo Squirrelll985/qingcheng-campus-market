@@ -8,7 +8,7 @@
         </span>
         <span class="brand-text">
           <strong>青橙二手</strong>
-          <small>QINGCHENG CAMPUS</small>
+          <small>校园闲置集市</small>
         </span>
       </router-link>
 
@@ -24,7 +24,7 @@
         <router-link v-if="isAdmin" to="/admin" class="nav-link" :class="{ active: route.path.startsWith('/admin') }">平台管理</router-link>
       </nav>
 
-      <div class="header-search">
+      <div v-if="route.path !== '/'" class="header-search">
         <el-input
           v-model="keyword"
           placeholder="搜教材、数码、宿舍好物"
